@@ -1,0 +1,33 @@
+appId: com.emaroa.pos
+productName: EMAROA POS
+directories:
+  buildResources: build
+  output: release
+files:
+  - 'out/**/*'
+  - 'package.json'
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.*'
+  - '!tsconfig*.json'
+  - '!ARCHITECTURE.md'
+asar: true
+asarUnpack:
+  - '**/*.node'
+  - 'node_modules/better-sqlite3/**/*'
+npmRebuild: false
+win:
+  executableName: emaroa-pos
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  artifactName: '${name}-${version}-setup.${ext}'
+  shortcutName: '${productName}'
+  uninstallDisplayName: '${productName}'
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: false
