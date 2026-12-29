@@ -1,3 +1,4 @@
+import { registerAuthIpcHandlers } from './auth.ipc'
 import { registerDbIpcHandlers } from './db.ipc'
 
 /**
@@ -11,4 +12,5 @@ import { registerDbIpcHandlers } from './db.ipc'
  */
 export function registerIpcHandlers(): void {
   registerDbIpcHandlers()
+  registerAuthIpcHandlers()
 }
