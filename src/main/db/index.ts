@@ -5,5 +5,10 @@ export {
   initDatabase
 } from './connection'
 export { runMigrations } from './migrations'
-export { createDatabaseBackup, getDefaultBackupsDir } from './backup'
+export type { Migration, RunMigrationsResult } from './migrations'
+export {
+  createDatabaseBackup,
+  createDatabaseBackupFromConnection,
+  getDefaultBackupsDir
+} from './backup'
 export { getDbHealthcheck } from './health'

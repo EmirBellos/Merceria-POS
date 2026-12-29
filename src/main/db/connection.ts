@@ -24,7 +24,8 @@ export function getDatabasePath(): string {
 
 /**
  * Inicializa la conexión singleton a SQLite, aplica los PRAGMAs recomendados
- * para operación offline-first segura y ejecuta las migraciones pendientes.
+ * para operación offline-first segura y ejecuta las migraciones pendientes
+ * (con respaldo previo `VACUUM INTO` si ya existían datos).
  */
 export function initDatabase(): Database.Database {
   if (dbInstance) {
@@ -33,17 +34,18 @@ export function initDatabase(): Database.Database {
 
   const dbPath = getDatabasePath()
   fs.mkdirSync(path.dirname(dbPath), { recursive: true })
+  const existedBeforeOpen = fs.existsSync(dbPath) && fs.statSync(dbPath).size > 0
 
   const db = new Database(dbPath)
 
-  // Configuración recomendada para POS local confiable
+  // Configuración obligatoria para POS local confiable
   db.pragma('journal_mode = WAL')
   db.pragma('synchronous = NORMAL')
   db.pragma('foreign_keys = ON')
   db.pragma('busy_timeout = 5000')
   db.pragma('temp_store = MEMORY')
 
-  runMigrations(db)
+  runMigrations(db, { dbPath, existedBeforeOpen })
 
   dbInstance = db
   return db

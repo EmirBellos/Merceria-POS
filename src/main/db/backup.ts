@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import type Database from 'better-sqlite3'
 import { app } from 'electron'
 import { getDatabase } from './connection'
 
@@ -18,19 +19,19 @@ export function getDefaultBackupsDir(): string {
 }
 
 /**
- * Crea un respaldo consistente en caliente usando `VACUUM INTO`.
- * Es seguro ejecutarlo mientras la base opera en modo WAL.
- *
- * Nota: en fases posteriores se conectará a un handler IPC y/o respaldo automático
- * al cierre de turno y por correo.
+ * Crea un respaldo atómico consistente usando `VACUUM INTO` a partir de una
+ * conexión SQLite ya abierta. Es seguro en modo WAL.
  */
-export function createDatabaseBackup(targetPath?: string): string {
-  const db = getDatabase()
+export function createDatabaseBackupFromConnection(
+  db: Database.Database,
+  options?: { targetPath?: string; label?: string }
+): string {
+  const safeLabel = options?.label ? `-${options.label}` : ''
   const resolvedTarget =
-    targetPath ??
+    options?.targetPath ??
     path.join(
       getDefaultBackupsDir(),
-      `emaroa-pos-${formatTimestampForFilename(new Date())}.db`
+      `emaroa-pos${safeLabel}-${formatTimestampForFilename(new Date())}.db`
     )
 
   if (fs.existsSync(resolvedTarget)) {
@@ -43,4 +44,11 @@ export function createDatabaseBackup(targetPath?: string): string {
   db.exec(`VACUUM INTO '${escapedPath}'`)
 
   return resolvedTarget
+}
+
+/**
+ * Crea un respaldo consistente en caliente usando la conexión singleton activa.
+ */
+export function createDatabaseBackup(targetPath?: string): string {
+  return createDatabaseBackupFromConnection(getDatabase(), { targetPath })
 }
